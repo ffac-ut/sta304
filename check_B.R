@@ -1,0 +1,32 @@
+# Run from the folder containing app.R: source("check_B.R")
+library(shiny)
+source("data_filter.R")
+source("R/member_b.R")
+d <- load_survey_data("survey_public.csv")
+z1 <- b_points(d, "num_breaks", "break_helps_efficiency")
+z2 <- b_points(d, "break_duration_min", "memory_retention")
+stopifnot(nrow(d) == 48L, nrow(z1) == 48L, nrow(z2) == 45L)
+stopifnot(abs(coef(b_model(z1))[2] - 0.19376538146) < 1e-8)
+stopifnot(abs(coef(b_model(z2))[2] + 0.000770988007) < 1e-8)
+stopifnot(is.null(b_model(z1[FALSE, ])), is.null(b_model(z1[1:3, ])))
+stopifnot(is.null(b_model(data.frame(x = rep(1, 6), y = 1:6))))
+shiny::testServer(bPlotServer, args = list(filtered_data = reactive(d),
+  default_x = "num_breaks", default_y = "break_helps_efficiency"), {
+  session$setInputs(x = "num_breaks", y = "break_helps_efficiency", colour = "#23425A", line = TRUE, zoom = FALSE)
+  stopifnot(nrow(points()) == 48L, !is.null(model()))
+  original_slope <- coef(model())[2]
+  session$setInputs(zoom = TRUE, xlim = c(1, 2), ylim = c(2, 6))
+  stopifnot(identical(original_slope, coef(model())[2]))
+  session$setInputs(x = "break_duration_min", y = "memory_retention")
+  stopifnot(nrow(points()) == 45L)
+})
+shiny::testServer(function(input, output, session) {
+  shared <- data_filter_server(input, output, session, d)
+  b <- memberBServer("b", shared)
+}, {
+  session$setInputs(a_grade = "85")
+  stopifnot(nrow(shared()) == sum(d$prior_grade_pct == 85, na.rm = TRUE))
+  session$setInputs(a_grade = "all")
+  stopifnot(nrow(shared()) == 48L)
+})
+cat("B checks passed. Next open app.R and click Run App to check the browser controls.\n")
