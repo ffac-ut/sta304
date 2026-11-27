@@ -22,19 +22,23 @@ shiny::runApp(".")
 
 | File | Purpose |
 | --- | --- |
-| [app.R](app.R) | D: application layout, retained exploration views and module integration |
+| [app.R](app.R) | D: one analysis page, sample comparison and module integration |
 | [data_filter.R](data_filter.R) | A: shared data loading, filter and response table |
 | [survey_public.csv](survey_public.csv) | A: cleaned public survey data |
 | [R/member_b.R](R/member_b.R) | B: interactive RQ1 and RQ2 plots, statistics and interpretations |
 | [manifest.json](manifest.json) | D: R version, package dependencies and deployment file list |
 
-The original exploration plots, variable choices, colours and 80-89% grade comparison are retained under **Explore data**. **Selected respondents** shows the current shared selection; choosing All responses in the sidebar restores the full sample. The 80-89% comparison shows only respondents in that grade group within the current selection. Selecting another grade therefore leaves that comparison empty, with a message.
+**Explore data** is the single analysis page. It contains three explanatory-variable choices, two response-variable choices, point colours, a fitted-line switch, axis limits, model statistics and interpretations. Selecting break frequency and efficiency agreement labels the view RQ1; selecting break duration and next-day retention labels it RQ2. Other variable combinations are labelled exploratory comparisons.
 
-The sidebar filter supplies the same selected responses to the exploration views, both research-question pages and the response table. Each analysis then applies its existing complete-response rules. Exploration descriptions update with the selected variables and responses, using the original simple linear regression. Plot colours and B's axis limits change the display; axis limits do not change the fitted model.
+The **Respondents shown** selector retains the original comparison between the selected respondents and the 80-89% grade group. **Selected respondents** uses A's shared sidebar filter; choosing All responses restores the full sample. The 80-89% comparison uses only that grade group within the sidebar selection. Selecting another grade therefore leaves this comparison empty, with a message.
+
+The plot and the response table use A's shared selection. Both comparison views use B's existing complete-response and minimum-sample rules, simple linear regression, statistics and interpretations. Colours, the fitted-line switch and axis limits change the display without changing the fitted model.
 
 ## Integration status
 
-A and B are connected through `memberBUI("b")` and `memberBServer("b", filtered_data)`. C's RQ3 and About content have not been supplied and are not included yet. C should use the same `filtered_data` returned by `data_filter_server()`.
+The agreed analysis scope covers numerical variables: break frequency, break duration and break-time proportion in relation to self-rated retention and efficiency agreement. Collected break activities, including exercise/gaming categories and `activity_profile`, are outside the research scope. Activity-group comparisons and their ANOVA are not planned for the app.
+
+A's `data_filter_server()` supplies the shared `filtered_data`. D calls B's existing `bPlotUI()` and `bPlotServer()` once to provide the combined analysis page. The A and B source files are unchanged. C's remaining interpretations and About content have not been supplied and are not included yet. No replacement RQ3 is assumed. Any analysis content supplied by C should follow the agreed numerical-variable scope and use the same shared selection.
 
 The existing prior statistics grade filter describes academic background. TA acceptance of this filter for the demographic-filter requirement has not been confirmed.
 
@@ -46,13 +50,13 @@ Run the existing B checks from the app folder:
 source("check_B.R")
 ```
 
-In the running app, check both exploration views and both research-question pages, variable choices, colours, fitted-line switches, axis limits, grade filters, reset, and table search and sorting. Confirm that an empty subgroup displays a message and that zooming leaves the model statistics unchanged.
+In the running app, check all variable choices on Explore data, the RQ1/RQ2 labels, both respondent comparisons, colours, the fitted-line switch, axis limits, grade filters, reset, and table search and sorting. Confirm that an empty comparison displays a message and that zooming leaves the model statistics unchanged.
 
-The existing `check_B.R` passed in R 4.4.2. D's integration checks passed for shared filtering, both research-question outputs, small and empty subgroups with the default variables, and unchanged regression statistics when adjusting axis limits. Browser checks confirmed page switching, linked filtering, reset, and data-table search and sorting. The full-sample counts are 48 for RQ1 and 45 for RQ2.
+The existing `check_B.R` passed in R 4.4.2. After combining the duplicate pages, D's integration checks passed for all 84 combinations of six variable pairs, seven grade filters and two respondent comparisons. Plotted responses and fitted coefficients matched B's existing helpers. RQ1 uses 48 full-sample responses and RQ2 uses 45. Colour, fitted-line and zoom controls left the model statistics unchanged.
 
-After restoring the exploration views, all six variable combinations matched the original app's derived values and plotted responses. Checks passed for 84 exploration views across the seven grade-filter choices, including empty comparisons and updated descriptions. B's existing checks, linked filtering and unchanged statistics after zooming passed again. Browser checks confirmed the restored plots, the empty 80-89% comparison under another grade selection, both research-question pages and reset.
+Browser checks confirmed a single analysis page, switching between the RQ1/RQ2 combinations, the retained 80-89% comparison and a clear empty-comparison message when the sidebar selects another grade and the explanatory variable is break-time proportion.
 
-The fetched B files at `origin/main` commit `613d718` still raise an error when an empty subgroup is used with the break-time proportion variable. The empty-subgroup fix described in B's handoff is not present in that revision. The B module and its checks have been left unchanged.
+D validates that a comparison contains responses before passing it to B's plotting code. Empty comparisons display a message for all three explanatory-variable choices, including break-time proportion. The standalone B module and its checks remain unchanged.
 
 Repeat the integration checks after A supplies the final demographic filter and after C's module is connected.
 
