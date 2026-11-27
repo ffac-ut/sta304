@@ -2,7 +2,7 @@
 
 ## Public website
 
-Not deployed yet. Deployment files are prepared; the project owner will publish the app and add the public URL here.
+[Open the Shiny app](https://01a21f57-6cbb-9d4d-e649-7c8d970dd88e.share.connect.posit.cloud/)
 
 ## Run locally
 
