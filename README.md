@@ -22,13 +22,15 @@ shiny::runApp(".")
 
 | File | Purpose |
 | --- | --- |
-| [app.R](app.R) | D: application layout and module integration |
+| [app.R](app.R) | D: application layout, retained exploration views and module integration |
 | [data_filter.R](data_filter.R) | A: shared data loading, filter and response table |
 | [survey_public.csv](survey_public.csv) | A: cleaned public survey data |
 | [R/member_b.R](R/member_b.R) | B: interactive RQ1 and RQ2 plots, statistics and interpretations |
 | [manifest.json](manifest.json) | D: R version, package dependencies and deployment file list |
 
-The sidebar filter supplies the same selected responses to both research-question pages and the response table. Each analysis then applies its existing complete-response rules. Plot colours and axis limits change the display; axis limits do not change the fitted model.
+The original exploration plots, variable choices, colours and 80-89% grade comparison are retained under **Explore data**. **Selected respondents** shows the current shared selection; choosing All responses in the sidebar restores the full sample. The 80-89% comparison shows only respondents in that grade group within the current selection. Selecting another grade therefore leaves that comparison empty, with a message.
+
+The sidebar filter supplies the same selected responses to the exploration views, both research-question pages and the response table. Each analysis then applies its existing complete-response rules. Exploration descriptions update with the selected variables and responses, using the original simple linear regression. Plot colours and B's axis limits change the display; axis limits do not change the fitted model.
 
 ## Integration status
 
@@ -44,9 +46,11 @@ Run the existing B checks from the app folder:
 source("check_B.R")
 ```
 
-In the running app, check both research-question pages, variable choices, colours, fitted-line switches, axis limits, grade filters, reset, and table search and sorting. Confirm that an empty subgroup displays a message and that zooming leaves the model statistics unchanged.
+In the running app, check both exploration views and both research-question pages, variable choices, colours, fitted-line switches, axis limits, grade filters, reset, and table search and sorting. Confirm that an empty subgroup displays a message and that zooming leaves the model statistics unchanged.
 
 The existing `check_B.R` passed in R 4.4.2. D's integration checks passed for shared filtering, both research-question outputs, small and empty subgroups with the default variables, and unchanged regression statistics when adjusting axis limits. Browser checks confirmed page switching, linked filtering, reset, and data-table search and sorting. The full-sample counts are 48 for RQ1 and 45 for RQ2.
+
+After restoring the exploration views, all six variable combinations matched the original app's derived values and plotted responses. Checks passed for 84 exploration views across the seven grade-filter choices, including empty comparisons and updated descriptions. B's existing checks, linked filtering and unchanged statistics after zooming passed again. Browser checks confirmed the restored plots, the empty 80-89% comparison under another grade selection, both research-question pages and reset.
 
 The fetched B files at `origin/main` commit `613d718` still raise an error when an empty subgroup is used with the break-time proportion variable. The empty-subgroup fix described in B's handoff is not present in that revision. The B module and its checks have been left unchanged.
 
