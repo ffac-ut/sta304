@@ -33,10 +33,8 @@ x_domains <- list(
 )
 y_domains <- list(break_helps_efficiency = c(1, 7), memory_retention = c(1, 10))
 
-rq1_model <- lm(break_helps_efficiency ~ num_breaks, data = rq1_data(survey))
-rq2_model <- lm(memory_retention ~ break_duration_min, data = rq2_data(survey))
-
 regression_results <- function(model, change_label, change, digits) {
+  if (is.null(model)) return(p("A fitted model needs at least five complete responses and enough variation in the answers."))
   estimate <- coef(model)[2] * change
   interval <- confint(model)[2, ] * change
   p_value <- coef(summary(model))[2, "Pr(>|t|)"]
@@ -44,7 +42,7 @@ regression_results <- function(model, change_label, change, digits) {
   tagList(
     h4("Linear regression results"),
     tags$table(class = "table table-condensed", style = "width: auto;",
-      tags$caption("Full survey sample"),
+      tags$caption("Current filtered selection"),
       tags$tbody(
         tags$tr(tags$th(scope = "row", "Complete responses"), tags$td(nobs(model))),
         tags$tr(tags$th(scope = "row", change_label),
@@ -68,16 +66,17 @@ ui <- fluidPage(
   titlePanel("STA304: Study Breaks and Perceived Learning"),
   tabsetPanel(
     tabPanel("Research questions",
+      helpText("Results follow the grade filter in Explore data."),
       tabsetPanel(
         tabPanel("RQ1: Frequency and efficiency",
           h3("Do students who take more breaks feel that breaks help them study more efficiently?"),
-          p("In the full survey sample, students who took more breaks per session tended to agree slightly more that breaks helped them study efficiently. Average break length and the share of the session spent on breaks showed little relationship with those ratings."),
-          regression_results(rq1_model, "Estimated difference per extra break per session", change = 1, digits = 2)
+          textOutput("rq1_findings"),
+          uiOutput("rq1_results")
         ),
         tabPanel("RQ2: Duration and retention",
           h3("Do students who take longer breaks report remembering more the next day?"),
-          p("In the full survey sample, next-day recall ratings were similar across different average break lengths and shares of time spent on breaks. Students who took breaks more often reported slightly better recall on average, and the pattern was weak."),
-          regression_results(rq2_model, "Estimated difference per 10 extra minutes per break", change = 10, digits = 3)
+          textOutput("rq2_findings"),
+          uiOutput("rq2_results")
         )
       ),
       h4("One possible explanation"),
@@ -122,10 +121,10 @@ ui <- fluidPage(
 server <- function(input, output, session) {
   filtered_data <- data_filter_server(input, output, session, survey)
 
-  get_points <- function(y_column) {
-    req(input$x)
+  get_points <- function(y_column, x_column = input$x) {
+    req(x_column)
     d <- filtered_data()
-    points <- data.frame(x = d[[input$x]], y = d[[y_column]])
+    points <- data.frame(x = d[[x_column]], y = d[[y_column]])
     points[complete.cases(points), , drop = FALSE]
   }
 
@@ -143,6 +142,8 @@ server <- function(input, output, session) {
   retention_points <- reactive(get_points("memory_retention"))
   efficiency_model <- reactive(fit_line(efficiency_points()))
   retention_model <- reactive(fit_line(retention_points()))
+  rq1_model <- reactive(fit_line(get_points("break_helps_efficiency", "num_breaks")))
+  rq2_model <- reactive(fit_line(get_points("memory_retention", "break_duration_min")))
 
   output$x_limits_control <- renderUI({
     req(input$x)
@@ -178,7 +179,7 @@ server <- function(input, output, session) {
     }
   }
 
-  describe_scatter <- function(points, model) {
+  describe_scatter <- function(points, model, x_column = input$x) {
     count <- sprintf("%d of %d selected responses have values for both variables.",
       nrow(points), nrow(filtered_data()))
     if (nrow(points) == 0L) return(paste(count, "There are no complete responses for this comparison."))
@@ -191,7 +192,7 @@ server <- function(input, output, session) {
     } else {
       direction <- if (r > 0) "higher" else "lower"
       size <- if (abs(r) < 0.3) "slightly " else ""
-      behaviour <- switch(input$x,
+      behaviour <- switch(x_column,
         break_proportion_pct = "spent more of the session on breaks",
         num_breaks = "took more breaks per session",
         break_duration_min = "took longer breaks on average")
@@ -211,6 +212,20 @@ server <- function(input, output, session) {
   })
   output$efficiency_findings <- renderText(describe_scatter(efficiency_points(), efficiency_model()))
   output$retention_findings <- renderText(describe_scatter(retention_points(), retention_model()))
+  output$rq1_findings <- renderText({
+    if (identical(filtered_data(), survey)) {
+      "In the full survey sample, students who took more breaks per session tended to agree slightly more that breaks helped them study efficiently. Average break length and the share of the session spent on breaks showed little relationship with those ratings."
+    } else describe_scatter(get_points("break_helps_efficiency", "num_breaks"), rq1_model(), "num_breaks")
+  })
+  output$rq2_findings <- renderText({
+    if (identical(filtered_data(), survey)) {
+      "In the full survey sample, next-day recall ratings were similar across different average break lengths and shares of time spent on breaks. Students who took breaks more often reported slightly better recall on average, and the pattern was weak."
+    } else describe_scatter(get_points("memory_retention", "break_duration_min"), rq2_model(), "break_duration_min")
+  })
+  output$rq1_results <- renderUI(regression_results(rq1_model(),
+    "Estimated difference per extra break per session", change = 1, digits = 2))
+  output$rq2_results <- renderUI(regression_results(rq2_model(),
+    "Estimated difference per 10 extra minutes per break", change = 10, digits = 3))
 }
 
 shinyApp(ui = ui, server = server)

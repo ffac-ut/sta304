@@ -22,25 +22,25 @@ shiny::runApp(".")
 
 | File | Purpose |
 | --- | --- |
-| [app.R](app.R) | D: one analysis page, sample comparison and module integration |
+| [app.R](app.R) | Integrated app based on `f746877`, with reactive RQ summaries and two exploratory plots |
 | [data_filter.R](data_filter.R) | A: shared data loading, filter and response table |
 | [survey_public.csv](survey_public.csv) | A: cleaned public survey data |
 | [R/member_b.R](R/member_b.R) | B: interactive RQ1 and RQ2 plots, statistics and interpretations |
 | [manifest.json](manifest.json) | D: R version, package dependencies and deployment file list |
 
-**Explore data** is the single analysis page. It contains three explanatory-variable choices, two response-variable choices, point colours, a fitted-line switch, axis limits, model statistics and interpretations. Selecting break frequency and efficiency agreement labels the view RQ1; selecting break duration and next-day retention labels it RQ2. Other variable combinations are labelled exploratory comparisons.
+**Research questions** contains the RQ1/RQ2 interpretations and regression summaries. **Explore data** contains two interactive plots, one for efficiency agreement and one for next-day retention, with three explanatory-variable choices, point colours and adjustable axis limits.
 
-The **Respondents shown** selector retains the original comparison between the selected respondents and the 80-89% grade group. **Selected respondents** uses A's shared sidebar filter; choosing All responses restores the full sample. The 80-89% comparison uses only that grade group within the sidebar selection. Selecting another grade therefore leaves this comparison empty, with a message.
+The grade filter in Explore data supplies the selected respondents to both plots, the response table and the RQ summaries. Choose All responses for the full sample or 80-89% to view that grade group.
 
-The plot and the response table use A's shared selection. Both comparison views use B's existing complete-response and minimum-sample rules, simple linear regression, statistics and interpretations. Colours, the fitted-line switch and axis limits change the display without changing the fitted model.
+The existing simple linear regression, sample rules and plot controls are retained. RQ1 keeps the frequency/efficiency pair and RQ2 keeps the duration/retention pair when the exploratory horizontal axis changes. Colours and axis limits change the display without changing any fitted model. The original full-sample wording is retained for All responses; subgroup descriptions update with the filter.
 
 ## Integration status
 
 The agreed analysis scope covers numerical variables: break frequency, break duration and break-time proportion in relation to self-rated retention and efficiency agreement. Collected break activities, including exercise/gaming categories and `activity_profile`, are outside the research scope. Activity-group comparisons and their ANOVA are not planned for the app.
 
-A's `data_filter_server()` supplies the shared `filtered_data`. D calls B's existing `bPlotUI()` and `bPlotServer()` once to provide the combined analysis page. The A and B source files are unchanged. C's remaining interpretations and About content have not been supplied and are not included yet. No replacement RQ3 is assumed. Any analysis content supplied by C should follow the agreed numerical-variable scope and use the same shared selection.
+A's `data_filter_server()` supplies the shared `filtered_data`. The current app uses the plotting and regression functions in `f746877`'s `app.R`; the standalone `R/member_b.R` is retained unchanged. C's final About content has not been supplied. No replacement RQ3 is assumed.
 
-The existing prior statistics grade filter describes academic background. TA acceptance of this filter for the demographic-filter requirement has not been confirmed.
+The project owner has confirmed that the prior statistics course grade filter satisfies the demographic-filter requirement for this project.
 
 ## Checks
 
@@ -50,15 +50,15 @@ Run the existing B checks from the app folder:
 source("check_B.R")
 ```
 
-In the running app, check all variable choices on Explore data, the RQ1/RQ2 labels, both respondent comparisons, colours, the fitted-line switch, axis limits, grade filters, reset, and table search and sorting. Confirm that an empty comparison displays a message and that zooming leaves the model statistics unchanged.
+In the running app, check both exploratory plots, colours, axis limits, grade filters, reset, data-table search and sorting, and the RQ summaries under the same filter. Small or empty selections should display messages, and zooming should leave fitted models unchanged.
 
-The existing `check_B.R` passed in R 4.4.2. After combining the duplicate pages, D's integration checks passed for all 84 combinations of six variable pairs, seven grade filters and two respondent comparisons. Plotted responses and fitted coefficients matched B's existing helpers. RQ1 uses 48 full-sample responses and RQ2 uses 45. Colour, fitted-line and zoom controls left the model statistics unchanged.
+`check_B.R` checks the retained standalone B module. Separate R 4.4.2 integration checks cover the current app: 48 exploratory plot/filter/variable cases and 16 RQ/filter cases, including empty selections. Full-sample values and regression estimates match `f746877`: RQ1 n=48 and RQ2 n=45. Exploratory axis choices, colours and zoom leave the specified RQ models unchanged.
 
-Browser checks confirmed a single analysis page, switching between the RQ1/RQ2 combinations, the retained 80-89% comparison and a clear empty-comparison message when the sidebar selects another grade and the explanatory variable is break-time proportion.
+Browser checks cover the existing page layout, linked grade filtering, both plots, the data table, filtered RQ summaries, small-sample messages and reset.
 
-D validates that a comparison contains responses before passing it to B's plotting code. Empty comparisons display a message for all three explanatory-variable choices, including break-time proportion. The standalone B module and its checks remain unchanged.
+The existing plot/model guards handle small and empty selections. The standalone B module, its checks, A's source and the survey data remain unchanged.
 
-Repeat the integration checks after A supplies the final demographic filter and after C's module is connected.
+Repeat the relevant integration checks if the filter changes and after C's final About content is integrated.
 
 ## Deployment
 
