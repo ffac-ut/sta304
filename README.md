@@ -34,11 +34,11 @@ The grade filter in Explore data supplies the selected respondents to both plots
 
 The existing simple linear regression, sample rules and plot controls are retained. RQ1 keeps the frequency/efficiency pair and RQ2 keeps the duration/retention pair when the exploratory horizontal axis changes. Colours and axis limits change the display without changing any fitted model. The original full-sample wording is retained for All responses; subgroup descriptions update with the filter.
 
-## Integration status
+## Current app
 
 The agreed analysis scope covers numerical variables: break frequency, break duration and break-time proportion in relation to self-rated retention and efficiency agreement. Collected break activities, including exercise/gaming categories and `activity_profile`, are outside the research scope. Activity-group comparisons and their ANOVA are not planned for the app.
 
-A's `data_filter_server()` supplies the shared `filtered_data`. The current app uses the plotting and regression functions in `f746877`'s `app.R`; the standalone `R/member_b.R` is retained unchanged. C's final About content has not been supplied. No replacement RQ3 is assumed.
+A's `data_filter_server()` supplies the shared `filtered_data`. The current app uses the plotting and regression functions in `f746877`'s `app.R`; the standalone `R/member_b.R` is retained unchanged.
 
 The project owner has confirmed that the prior statistics course grade filter satisfies the demographic-filter requirement for this project.
 
@@ -54,17 +54,17 @@ In the running app, check both exploratory plots, colours, axis limits, grade fi
 
 `check_B.R` checks the retained standalone B module. Separate R 4.4.2 integration checks cover the current app: 48 exploratory plot/filter/variable cases and 16 RQ/filter cases, including empty selections. Full-sample values and regression estimates match `f746877`: RQ1 n=48 and RQ2 n=45. Exploratory axis choices, colours and zoom leave the specified RQ models unchanged.
 
-Browser checks cover the existing page layout, linked grade filtering, both plots, the data table, filtered RQ summaries, small-sample messages and reset.
+Local browser checks cover the existing page layout, linked grade filtering, both plots, the data table, filtered RQ summaries, small-sample messages and reset.
 
 The existing plot/model guards handle small and empty selections. The standalone B module, its checks, A's source and the survey data remain unchanged.
 
-Repeat the relevant integration checks if the filter changes and after C's final About content is integrated.
+Repeat the relevant integration checks after future changes to the app or shared filter.
 
 ## Deployment
 
-The current A/B integration is prepared for deployment. It is not the final A/B/C integration. The project owner will publish it.
+The app has been published on Posit Connect Cloud. The public URL is listed under **Public website** above. The app source code and deployment manifest are committed to this repository.
 
-Upload the updated `app.R`, `README.md` and generated `manifest.json` to the GitHub repository. Keep these existing application files at the same paths:
+For future updates, commit the updated application files and generated `manifest.json` to GitHub before republishing. Keep these existing application files at the same paths:
 
 - `data_filter.R`
 - `R/member_b.R`
@@ -72,11 +72,11 @@ Upload the updated `app.R`, `README.md` and generated `manifest.json` to the Git
 
 The manifest includes only `app.R`, `data_filter.R`, `R/member_b.R` and `survey_public.csv` as application files. It does not bundle the raw response dataset, group form, reports or analysis scripts. Package versions are recorded automatically from the tested R environment; no analysis method is added.
 
-In Posit Connect Cloud, select **Publish**, **Shiny**, repository **ffac-ut/sta304**, branch **main**, and primary file **app.R**. Publish when ready. These steps follow the [official Posit deployment guide](https://docs.posit.co/connect-cloud/how-to/r/shiny-r.html).
+Deployment settings are **Shiny**, repository **ffac-ut/sta304**, branch **main**, and primary file **app.R**. See the [official Posit deployment guide](https://docs.posit.co/connect-cloud/how-to/r/shiny-r.html) for future deployments.
 
-After publishing, replace the status under Public website with the public app URL. Check every control on the deployed app and confirm that the URL opens in a private browser window without signing in.
+Before submitting the public URL, check every control on the deployed app and confirm that it opens in a private browser window without signing in.
 
-If A, B or C changes an application file, regenerate the manifest before publishing the update. From this folder, install `rsconnect` if needed and run:
+If an application file or dependency changes, regenerate the manifest before publishing the update. From this folder, install `rsconnect` if needed and run:
 
 ```r
 install.packages("rsconnect")
@@ -87,4 +87,4 @@ rsconnect::writeManifest(
 )
 ```
 
-After C is integrated, add C's file names and any data files it requires to `appFiles` before regenerating the manifest. See the [official manifest documentation](https://rstudio.github.io/rsconnect/reference/writeManifest.html).
+If future app changes add source or data files, include their paths in `appFiles` before regenerating the manifest. See the [official manifest documentation](https://rstudio.github.io/rsconnect/reference/writeManifest.html).
