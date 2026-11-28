@@ -22,13 +22,17 @@ shiny::runApp(".")
 
 | File | Purpose |
 | --- | --- |
-| [app.R](app.R) | Integrated app based on `f746877`, with reactive RQ summaries and two exploratory plots |
+| [app.R](app.R) | Main Shiny app, with reactive RQ summaries and two exploratory plots |
 | [data_filter.R](data_filter.R) | A: shared data loading, filter and response table |
 | [survey_public.csv](survey_public.csv) | A: cleaned public survey data |
-| [R/member_b.R](R/member_b.R) | B: interactive RQ1 and RQ2 plots, statistics and interpretations |
+| [R/member_b.R](R/member_b.R) | Retained standalone B module; not loaded by the current `app.R` |
 | [manifest.json](manifest.json) | D: R version, package dependencies and deployment file list |
+| [check_B.R](check_B.R) | Checks for the retained standalone B module |
+| [README_B.txt](README_B.txt) | Original B handover record; current app and deployment status are documented here |
 
 **Research questions** contains the RQ1/RQ2 interpretations and regression summaries. **Explore data** contains two interactive plots, one for efficiency agreement and one for next-day retention, with three explanatory-variable choices, point colours and adjustable axis limits.
+
+**Survey responses** contains a searchable, sortable table of the filtered responses. The table is hidden for subgroups of fewer than five respondents.
 
 The grade filter in Explore data supplies the selected respondents to both plots, the response table and the RQ summaries. Choose All responses for the full sample or 80-89% to view that grade group.
 
@@ -38,7 +42,7 @@ The existing simple linear regression, sample rules and plot controls are retain
 
 The agreed analysis scope covers numerical variables: break frequency, break duration and break-time proportion in relation to self-rated retention and efficiency agreement. Collected break activities, including exercise/gaming categories and `activity_profile`, are outside the research scope. Activity-group comparisons and their ANOVA are not planned for the app.
 
-A's `data_filter_server()` supplies the shared `filtered_data`. The current app uses the plotting and regression functions in `f746877`'s `app.R`; the standalone `R/member_b.R` is retained unchanged.
+A's `data_filter_server()` supplies the shared `filtered_data`. The current plotting and regression code is in `app.R`; it does not call `memberBUI()` or `memberBServer()` from the retained standalone B module.
 
 The project owner has confirmed that the prior statistics course grade filter satisfies the demographic-filter requirement for this project.
 
@@ -52,7 +56,7 @@ source("check_B.R")
 
 In the running app, check both exploratory plots, colours, axis limits, grade filters, reset, data-table search and sorting, and the RQ summaries under the same filter. Small or empty selections should display messages, and zooming should leave fitted models unchanged.
 
-`check_B.R` checks the retained standalone B module. Separate R 4.4.2 integration checks cover the current app: 48 exploratory plot/filter/variable cases and 16 RQ/filter cases, including empty selections. Full-sample values and regression estimates match `f746877`: RQ1 n=48 and RQ2 n=45. Exploratory axis choices, colours and zoom leave the specified RQ models unchanged.
+`check_B.R` checks the retained standalone B module, not the current integrated `app.R`. Separate local R 4.4.2 checks of the integrated app covered 48 exploratory plot/filter/variable cases and 16 RQ/filter cases, including empty selections. Full-sample values and regression estimates match `f746877`: RQ1 n=48 and RQ2 n=45. Exploratory axis choices, colours and zoom leave the specified RQ models unchanged.
 
 Local browser checks cover the existing page layout, linked grade filtering, both plots, the data table, filtered RQ summaries, small-sample messages and reset.
 
@@ -66,6 +70,7 @@ The app has been published on Posit Connect Cloud. The public URL is listed unde
 
 For future updates, commit the updated application files and generated `manifest.json` to GitHub before republishing. Keep these existing application files at the same paths:
 
+- `app.R`
 - `data_filter.R`
 - `R/member_b.R`
 - `survey_public.csv`
