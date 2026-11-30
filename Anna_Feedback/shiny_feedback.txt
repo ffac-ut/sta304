@@ -1,0 +1,45 @@
+Total: 5.3 / 7
+
+AI DISCLOSURE
+I used an AI tool (Claude) to help turn my spoken and typed notes into more detailed written feedback. I did not upload your project, your code, or any part of your app into an LLM. The AI only expanded and clarified my own comments so I could return faster and more detailed feedback. The marks and the judgments behind them are mine.
+
+
+RUBRIC BREAKDOWN
+
+Deployment & Accessibility (1 / 1)
+
+Interactive Plots (2.1 / 2.5)
+- At least two plots update with user input, at least one changes what is plotted: 0.6 / 1
+- User can adjust plot scales and/or axis limits: 0.75 / 0.75
+- User can change plot colours: 0.75 / 0.75
+Comment: The app is sparse. You can change the x and y variables, but there is essentially only a scatterplot to look at. See comment 3.
+
+Filtering & Display Controls (0.9 / 1.5)
+- Filter by at least one demographic variable, outputs update accordingly: 0.5 / 0.75
+- User can choose which graph(s)/output to display: 0.4 / 0.75
+Comment: The filter works but gives little of interest with your sample size (see comment 2), and there is not much to choose between (see comment 3).
+
+Interpretation of Results (0.7 / 1)
+- Interpretations accompany the key outputs and are understandable: 0.3 / 0.6
+- Axes, legends and interpretations use readable variable names: 0.4 / 0.4
+Comment: There is not enough detail about the study or the variables. See comment 4.
+
+Organization & Usability (0.6 / 1)
+- Logically organized and easy to navigate: 0.35 / 0.5
+- Plots properly labelled and the app is polished: 0.25 / 0.5
+Comment: See comments 1 and 3.
+
+
+DETAILED COMMENTS
+
+1. Front page, "Research Questions" tab
+It is not obvious that "model details" can be clicked. Make it look like a button or a link, or show the details by default.
+
+2. Demographic filter: "prior statistics course grade"
+Given your small sample size, "prior statistics course grade" (with options 50-59%, 60-69%, and so on) does not give many interesting results in a scatterplot, because each group ends up with very few points. I understand you are doing this to satisfy the demographic factor requirement, but there has to be a better way to satisfy it. Pick a variable with fewer, larger groups, or collapse the grade bands into fewer categories.
+
+3. Design is sparse
+I feel like your website design is really sparse. You pretty much only have a scatterplot to choose from. You can change the x and y variables, but I was expecting to see more options, such as other plot types and a way to choose which output to view.
+
+4. Missing detail about the study and variables
+There is not much detail about what your study was about. There is also no elaboration on the variables. For example, we have "study breaks" here, but we are unsure what counts as a break. An About tab with a short description of the study and a description of each variable, including units and how it was measured, would fix most of this.
